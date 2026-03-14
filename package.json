@@ -1,14 +1,20 @@
 {
-  "name": "${PROJECT_NAME}",
+  "name": "connect-the-dots",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/index.js",
   "scripts": {
-    "build": "tsc"
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
   },
-  "dependencies": {},
+  "dependencies": {
+    "gsap": "^3.14.2",
+    "pixi.js": "^8.17.0"
+  },
   "devDependencies": {
-    "typescript": "^5.5.3"
+    "typescript": "^5.5.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.0"
   },
   "private": true
 }
