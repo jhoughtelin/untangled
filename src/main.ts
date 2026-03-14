@@ -11,11 +11,10 @@ async function init() {
   });
 
   const container = document.getElementById('game-canvas');
-  if (container) {
-    container.appendChild(app.canvas);
-  }
+  if (!container) throw new Error('Missing #game-canvas element');
+  container.appendChild(app.canvas);
 
   console.log('Connect the Dots initialized');
 }
 
-init();
+init().catch(console.error);
