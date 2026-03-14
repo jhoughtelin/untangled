@@ -4,12 +4,11 @@ import {
   createGameState,
   startPath,
   extendPath,
-  clearPath,
   isLevelComplete,
 } from '../engine/puzzle-state';
 import { createDot } from './dot-renderer';
 import { drawPath } from './line-renderer';
-import { GAME_COLORS } from '../data/colors';
+import { levelCompleteAnimation, confettiEffect } from './animations';
 
 export class GameScene {
   private app: Application;
@@ -215,7 +214,11 @@ export class GameScene {
     this.app.stage.on('pointerup', () => {
       this.activeColor = null;
       if (isLevelComplete(this.state)) {
-        this.onComplete?.();
+        levelCompleteAnimation(this.container, this.app.screen.width, this.app.screen.height)
+          .then(() => {
+            confettiEffect(this.app.stage, this.app.screen.width, this.app.screen.height);
+            setTimeout(() => this.onComplete?.(), 800);
+          });
       }
     });
 
