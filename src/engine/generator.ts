@@ -57,6 +57,12 @@ function tryGenerate(
     path[path.length - 1],
   ]);
 
+  // Verify all dot pairs are non-adjacent (distance >= 2)
+  for (const [, pos1, pos2] of dots) {
+    const dist = Math.abs(pos1.row - pos2.row) + Math.abs(pos1.col - pos2.col);
+    if (dist < 2) return null;
+  }
+
   return {
     rows,
     cols,
