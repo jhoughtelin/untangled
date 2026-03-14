@@ -1,0 +1,239 @@
+import { Application, Container, Graphics } from 'pixi.js';
+import { GameState, Position, PuzzleDefinition } from '../engine/types';
+import {
+  createGameState,
+  startPath,
+  extendPath,
+  clearPath,
+  isLevelComplete,
+} from '../engine/puzzle-state';
+import { createDot } from './dot-renderer';
+import { drawPath } from './line-renderer';
+import { GAME_COLORS } from '../data/colors';
+
+export class GameScene {
+  private app: Application;
+  private container: Container;
+  private gridGraphics: Graphics;
+  private pathGraphics: Graphics;
+  private dotsContainer: Container;
+  private state: GameState;
+  private cellSize: number = 0;
+  private gridOffsetX: number = 0;
+  private gridOffsetY: number = 0;
+  private activeColor: number | null = null;
+  private onComplete: (() => void) | null = null;
+
+  constructor(app: Application) {
+    this.app = app;
+    this.container = new Container();
+    this.gridGraphics = new Graphics();
+    this.pathGraphics = new Graphics();
+    this.dotsContainer = new Container();
+
+    this.container.addChild(this.gridGraphics);
+    this.container.addChild(this.pathGraphics);
+    this.container.addChild(this.dotsContainer);
+
+    this.state = createGameState({
+      rows: 5, cols: 5, dots: [], walls: [], requireFill: false,
+    });
+
+    this.setupInput();
+  }
+
+  getContainer(): Container {
+    return this.container;
+  }
+
+  loadPuzzle(puzzle: PuzzleDefinition, onComplete: () => void): void {
+    this.state = createGameState(puzzle);
+    this.onComplete = onComplete;
+    this.activeColor = null;
+    this.calculateLayout();
+    this.render();
+  }
+
+  private calculateLayout(): void {
+    const { rows, cols } = this.state.puzzle;
+    const screenW = this.app.screen.width;
+    const screenH = this.app.screen.height;
+
+    const padding = 40;
+    const availW = screenW - padding * 2;
+    const availH = screenH - padding * 2 - 120;
+
+    this.cellSize = Math.floor(Math.min(availW / cols, availH / rows));
+    this.cellSize = Math.max(this.cellSize, 44);
+
+    const gridW = this.cellSize * cols;
+    const gridH = this.cellSize * rows;
+
+    this.gridOffsetX = Math.floor((screenW - gridW) / 2);
+    this.gridOffsetY = Math.floor((screenH - gridH) / 2) + 30;
+  }
+
+  private render(): void {
+    this.renderGrid();
+    this.renderDots();
+    this.renderPaths();
+  }
+
+  private renderGrid(): void {
+    const { rows, cols } = this.state.puzzle;
+    const g = this.gridGraphics;
+    g.clear();
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = this.gridOffsetX + c * this.cellSize;
+        const y = this.gridOffsetY + r * this.cellSize;
+        const cell = this.state.grid[r][c];
+
+        if (cell.wall) {
+          g.rect(x + 1, y + 1, this.cellSize - 2, this.cellSize - 2)
+            .fill({ color: '#0a0a1a', alpha: 0.8 });
+        } else {
+          g.rect(x + 1, y + 1, this.cellSize - 2, this.cellSize - 2)
+            .fill({ color: '#16213e', alpha: 0.6 });
+        }
+      }
+    }
+
+    g.setStrokeStyle({ width: 1, color: '#2a2a4e', alpha: 0.5 });
+    for (let r = 0; r <= rows; r++) {
+      const y = this.gridOffsetY + r * this.cellSize;
+      g.moveTo(this.gridOffsetX, y);
+      g.lineTo(this.gridOffsetX + cols * this.cellSize, y);
+    }
+    for (let c = 0; c <= cols; c++) {
+      const x = this.gridOffsetX + c * this.cellSize;
+      g.moveTo(x, this.gridOffsetY);
+      g.lineTo(x, this.gridOffsetY + rows * this.cellSize);
+    }
+    g.stroke();
+  }
+
+  private renderDots(): void {
+    this.dotsContainer.removeChildren();
+
+    const dotRadius = this.cellSize * 0.3;
+
+    for (const [colorId, pos1, pos2] of this.state.puzzle.dots) {
+      const dot1 = createDot(
+        colorId,
+        this.gridOffsetX + pos1.col * this.cellSize + this.cellSize / 2,
+        this.gridOffsetY + pos1.row * this.cellSize + this.cellSize / 2,
+        dotRadius
+      );
+      const dot2 = createDot(
+        colorId,
+        this.gridOffsetX + pos2.col * this.cellSize + this.cellSize / 2,
+        this.gridOffsetY + pos2.row * this.cellSize + this.cellSize / 2,
+        dotRadius
+      );
+
+      this.dotsContainer.addChild(dot1);
+      this.dotsContainer.addChild(dot2);
+    }
+  }
+
+  private renderPaths(): void {
+    this.pathGraphics.clear();
+
+    for (const [colorId, cells] of this.state.paths) {
+      drawPath(
+        this.pathGraphics,
+        cells,
+        colorId,
+        this.cellSize,
+        this.gridOffsetX,
+        this.gridOffsetY
+      );
+    }
+  }
+
+  private screenToGrid(screenX: number, screenY: number): Position | null {
+    const col = Math.floor((screenX - this.gridOffsetX) / this.cellSize);
+    const row = Math.floor((screenY - this.gridOffsetY) / this.cellSize);
+
+    if (
+      row < 0 || row >= this.state.puzzle.rows ||
+      col < 0 || col >= this.state.puzzle.cols
+    ) {
+      return null;
+    }
+
+    return { row, col };
+  }
+
+  private setupInput(): void {
+    this.app.stage.eventMode = 'static';
+    this.app.stage.hitArea = this.app.screen;
+
+    this.app.stage.on('pointerdown', (e) => {
+      const pos = this.screenToGrid(e.globalX, e.globalY);
+      if (!pos) return;
+
+      const cell = this.state.grid[pos.row][pos.col];
+
+      if (cell.dot !== null) {
+        this.activeColor = cell.dot;
+        startPath(this.state, pos);
+        this.renderPaths();
+      } else if (cell.pathColor !== null) {
+        this.activeColor = cell.pathColor;
+        const path = this.state.paths.get(cell.pathColor);
+        if (path) {
+          const idx = path.findIndex((p) => p.row === pos.row && p.col === pos.col);
+          if (idx >= 0) {
+            const removed = path.splice(idx + 1);
+            for (const r of removed) {
+              const c = this.state.grid[r.row][r.col];
+              if (c.dot !== cell.pathColor) {
+                c.pathColor = null;
+              }
+            }
+          }
+        }
+        this.renderPaths();
+      }
+    });
+
+    this.app.stage.on('pointermove', (e) => {
+      if (this.activeColor === null) return;
+
+      const pos = this.screenToGrid(e.globalX, e.globalY);
+      if (!pos) return;
+
+      const extended = extendPath(this.state, this.activeColor, pos);
+      if (extended) {
+        this.renderPaths();
+      }
+    });
+
+    this.app.stage.on('pointerup', () => {
+      this.activeColor = null;
+      if (isLevelComplete(this.state)) {
+        this.onComplete?.();
+      }
+    });
+
+    this.app.stage.on('pointerupoutside', () => {
+      this.activeColor = null;
+    });
+  }
+
+  getState(): GameState {
+    return this.state;
+  }
+
+  resize(): void {
+    this.calculateLayout();
+    this.render();
+  }
+
+  destroy(): void {
+    this.container.destroy({ children: true });
+  }
+}
