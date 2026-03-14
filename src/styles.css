@@ -438,3 +438,43 @@ html, body {
 .shop-item.equipped .item-action {
   color: #44CC44;
 }
+
+/* Endless Mode */
+.size-list {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.size-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: left;
+  cursor: pointer;
+  color: white;
+  transition: transform 0.1s ease;
+}
+
+.size-card:active {
+  transform: scale(0.98);
+}
+
+.size-label {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.size-desc {
+  font-size: 14px;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+.size-best {
+  font-size: 13px;
+  opacity: 0.4;
+  margin-top: 8px;
+}
