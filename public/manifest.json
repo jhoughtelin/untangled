@@ -1,0 +1,12 @@
+{
+  "name": "Untangled",
+  "short_name": "Untangled",
+  "description": "Connect the dots without crossing paths",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#667eea",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

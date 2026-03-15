@@ -20,7 +20,7 @@ export function createHomeScreen(
 
   el.innerHTML = `
     <div class="home-content">
-      <h1 class="game-title">Connect<br/>the Dots</h1>
+      <h1 class="game-title">Untangled</h1>
       <div class="home-stats">
         <div class="stat">
           <span class="stat-value">${gameManager.save.streaks.dailyStreak}</span>
