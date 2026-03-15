@@ -7,6 +7,7 @@ import {
   extendPath,
   isLevelComplete,
 } from '../engine/puzzle-state';
+import { solvePuzzle } from '../engine/solver';
 import { createDot } from './dot-renderer';
 import { drawPath } from './line-renderer';
 import { levelCompleteAnimation, confettiEffect } from './animations';
@@ -262,6 +263,44 @@ export class GameScene {
     this.app.stage.on('pointerupoutside', () => {
       this.activeColor = null;
     });
+  }
+
+  applyHint(): boolean {
+    const result = solvePuzzle(this.state.puzzle);
+    if (!result.solvable) return false;
+
+    for (const [colorId, solutionPath] of result.paths) {
+      const dotDef = this.state.puzzle.dots.find(([c]) => c === colorId);
+      if (!dotDef) continue;
+      const [, pos1, pos2] = dotDef;
+
+      const currentPath = this.state.paths.get(colorId);
+      const isConnected = currentPath && currentPath.length >= 2 &&
+        ((currentPath[0].row === pos1.row && currentPath[0].col === pos1.col &&
+          currentPath[currentPath.length-1].row === pos2.row && currentPath[currentPath.length-1].col === pos2.col) ||
+         (currentPath[0].row === pos2.row && currentPath[0].col === pos2.col &&
+          currentPath[currentPath.length-1].row === pos1.row && currentPath[currentPath.length-1].col === pos1.col));
+
+      if (!isConnected) {
+        // Clear existing path for this color
+        if (currentPath) {
+          for (const pos of currentPath) {
+            if (this.state.grid[pos.row][pos.col].dot !== colorId) {
+              this.state.grid[pos.row][pos.col].pathColor = null;
+            }
+          }
+        }
+        // Set the solution path
+        this.state.paths.set(colorId, [...solutionPath]);
+        for (const pos of solutionPath) {
+          this.state.grid[pos.row][pos.col].pathColor = colorId;
+        }
+        this.state.hasUndone = true;
+        this.renderPaths();
+        return true;
+      }
+    }
+    return false;
   }
 
   getState(): GameState {
