@@ -1,4 +1,6 @@
 import { PuzzleDefinition } from '../engine/types';
+import { generatePuzzle } from '../engine/generator';
+import { isSolvable } from '../engine/solver';
 
 export interface PackDefinition {
   id: string;
@@ -13,6 +15,23 @@ export interface PackDefinition {
   requiredToUnlockNext: number;
 }
 
+/** Generate a verified-solvable puzzle with a specific seed */
+function generateVerifiedPuzzle(
+  rows: number,
+  cols: number,
+  pairs: number,
+  baseSeed: number
+): PuzzleDefinition {
+  // Try seeds starting from baseSeed until we find a solvable puzzle
+  for (let offset = 0; offset < 1000; offset++) {
+    const puzzle = generatePuzzle(rows, cols, pairs, baseSeed + offset);
+    if (isSolvable(puzzle)) {
+      return puzzle;
+    }
+  }
+  throw new Error(`Could not generate solvable puzzle with seed ${baseSeed}`);
+}
+
 export const PACKS: PackDefinition[] = [
   {
     id: 'pack1',
@@ -25,59 +44,11 @@ export const PACKS: PackDefinition[] = [
     },
     requiredToUnlockNext: 3,
     levels: [
-      {
-        rows: 5, cols: 5,
-        dots: [
-          [0, { row: 0, col: 0 }, { row: 4, col: 0 }],
-          [1, { row: 0, col: 4 }, { row: 4, col: 4 }],
-          [2, { row: 2, col: 1 }, { row: 2, col: 3 }],
-        ],
-        walls: [],
-        requireFill: false,
-      },
-      {
-        rows: 5, cols: 5,
-        dots: [
-          [0, { row: 0, col: 0 }, { row: 4, col: 4 }],
-          [1, { row: 0, col: 4 }, { row: 4, col: 0 }],
-          [2, { row: 2, col: 0 }, { row: 2, col: 4 }],
-        ],
-        walls: [],
-        requireFill: false,
-      },
-      {
-        rows: 5, cols: 5,
-        dots: [
-          [0, { row: 0, col: 0 }, { row: 3, col: 3 }],
-          [1, { row: 0, col: 4 }, { row: 3, col: 1 }],
-          [2, { row: 4, col: 0 }, { row: 1, col: 3 }],
-          [3, { row: 4, col: 4 }, { row: 1, col: 1 }],
-        ],
-        walls: [],
-        requireFill: false,
-      },
-      {
-        rows: 5, cols: 5,
-        dots: [
-          [0, { row: 0, col: 1 }, { row: 4, col: 3 }],
-          [1, { row: 0, col: 3 }, { row: 4, col: 1 }],
-          [2, { row: 2, col: 0 }, { row: 0, col: 4 }],
-          [3, { row: 2, col: 4 }, { row: 4, col: 0 }],
-        ],
-        walls: [],
-        requireFill: false,
-      },
-      {
-        rows: 5, cols: 5,
-        dots: [
-          [0, { row: 0, col: 2 }, { row: 4, col: 2 }],
-          [1, { row: 1, col: 0 }, { row: 3, col: 4 }],
-          [2, { row: 1, col: 4 }, { row: 3, col: 0 }],
-          [3, { row: 0, col: 0 }, { row: 4, col: 4 }],
-        ],
-        walls: [],
-        requireFill: false,
-      },
+      generateVerifiedPuzzle(5, 5, 3, 1001),
+      generateVerifiedPuzzle(5, 5, 3, 2002),
+      generateVerifiedPuzzle(5, 5, 3, 3003),
+      generateVerifiedPuzzle(5, 5, 4, 4004),
+      generateVerifiedPuzzle(5, 5, 4, 5005),
     ],
   },
 ];

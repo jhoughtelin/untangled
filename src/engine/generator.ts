@@ -1,4 +1,5 @@
 import { Position, PuzzleDefinition } from './types';
+import { isSolvable } from './solver';
 
 /** Simple seeded PRNG (mulberry32) */
 function createRng(seed: number): () => number {
@@ -30,7 +31,7 @@ export function generatePuzzle(
 
   for (let attempt = 0; attempt < 100; attempt++) {
     const result = tryGenerate(rows, cols, numPairs, rng);
-    if (result) return result;
+    if (result && isSolvable(result)) return result;
   }
 
   throw new Error(`Failed to generate ${rows}x${cols} puzzle with ${numPairs} pairs`);
