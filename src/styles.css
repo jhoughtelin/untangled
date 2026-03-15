@@ -596,3 +596,78 @@ html, body {
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
 }
+
+/* Settings */
+.settings-list {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.setting-toggle {
+  width: 48px;
+  height: 28px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: none;
+}
+
+.setting-toggle:checked {
+  background: #667eea;
+}
+
+.setting-toggle::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  background: white;
+  border-radius: 12px;
+  transition: transform 0.2s;
+}
+
+.setting-toggle:checked::before {
+  transform: translateX(20px);
+}
+
+.setting-btn {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.setting-btn.danger {
+  color: #ff4444;
+  border-color: rgba(255, 68, 68, 0.2);
+}
+
+.settings-version {
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.3;
+  padding: 20px;
+}

@@ -7,6 +7,7 @@ export interface HomeCallbacks {
   onEndless: () => void;
   onShop: () => void;
   onDaily: () => void;
+  onSettings: () => void;
 }
 
 export function createHomeScreen(
@@ -40,6 +41,7 @@ export function createHomeScreen(
         <button class="btn btn-secondary" data-action="packs">Level Packs</button>
         <button class="btn btn-secondary" data-action="endless">Endless Mode</button>
         <button class="btn btn-tertiary" data-action="shop">Shop</button>
+        <button class="btn btn-tertiary" data-action="settings">Settings</button>
       </div>
       ${info.nextUnlockPreview ? `
         <div class="next-unlock-preview">
@@ -54,6 +56,7 @@ export function createHomeScreen(
   el.querySelector('[data-action="endless"]')?.addEventListener('click', callbacks.onEndless);
   el.querySelector('[data-action="shop"]')?.addEventListener('click', callbacks.onShop);
   el.querySelector('[data-action="daily"]')?.addEventListener('click', callbacks.onDaily);
+  el.querySelector('[data-action="settings"]')?.addEventListener('click', callbacks.onSettings);
 
   return el;
 }
