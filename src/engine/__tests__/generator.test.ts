@@ -43,3 +43,21 @@ describe('generatePuzzle', () => {
     expect(p1.dots).toEqual(p2.dots);
   });
 });
+
+describe('generatePuzzle with options', () => {
+  it('generates puzzle with walls', () => {
+    const puzzle = generatePuzzle(6, 6, 3, 9999, { wallCount: 3 });
+    expect(puzzle.walls.length).toBe(3);
+    for (const wall of puzzle.walls) {
+      for (const [, p1, p2] of puzzle.dots) {
+        expect(wall.row !== p1.row || wall.col !== p1.col).toBe(true);
+        expect(wall.row !== p2.row || wall.col !== p2.col).toBe(true);
+      }
+    }
+  });
+
+  it('generates puzzle with fill requirement', () => {
+    const puzzle = generatePuzzle(5, 5, 3, 8888, { requireFill: true });
+    expect(puzzle.requireFill).toBe(true);
+  });
+});

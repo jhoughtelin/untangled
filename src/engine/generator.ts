@@ -21,17 +21,51 @@ function shuffle<T>(arr: T[], rng: () => number): T[] {
   return result;
 }
 
+export interface GenerateOptions {
+  wallCount?: number;
+  requireFill?: boolean;
+}
+
 export function generatePuzzle(
   rows: number,
   cols: number,
   numPairs: number,
-  seed?: number
+  seed?: number,
+  options?: GenerateOptions
 ): PuzzleDefinition {
   const rng = createRng(seed ?? Date.now());
+  const wallCount = options?.wallCount ?? 0;
+  const requireFill = options?.requireFill ?? false;
 
   for (let attempt = 0; attempt < 100; attempt++) {
     const result = tryGenerate(rows, cols, numPairs, rng);
-    if (result && isSolvable(result)) return result;
+    if (!result) continue;
+
+    if (wallCount > 0) {
+      const dotCells = new Set<string>();
+      for (const [, p1, p2] of result.dots) {
+        dotCells.add(`${p1.row},${p1.col}`);
+        dotCells.add(`${p2.row},${p2.col}`);
+      }
+
+      const emptyCells: Position[] = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!dotCells.has(`${r},${c}`)) {
+            emptyCells.push({ row: r, col: c });
+          }
+        }
+      }
+
+      if (emptyCells.length < wallCount) continue;
+
+      const shuffled = shuffle(emptyCells, rng);
+      result.walls = shuffled.slice(0, wallCount);
+    }
+
+    result.requireFill = requireFill;
+
+    if (isSolvable(result)) return result;
   }
 
   throw new Error(`Failed to generate ${rows}x${cols} puzzle with ${numPairs} pairs`);
