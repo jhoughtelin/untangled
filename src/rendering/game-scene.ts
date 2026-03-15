@@ -8,9 +8,9 @@ import {
   isLevelComplete,
 } from '../engine/puzzle-state';
 import { solvePuzzle } from '../engine/solver';
-import { createDot } from './dot-renderer';
-import { drawPath } from './line-renderer';
-import { levelCompleteAnimation, confettiEffect } from './animations';
+import { createDot, DotStyle } from './dot-renderer';
+import { drawPath, LineStyle } from './line-renderer';
+import { levelCompleteAnimation, playCompletionEffect, EffectStyle } from './animations';
 
 export class GameScene {
   private app: Application;
@@ -25,6 +25,10 @@ export class GameScene {
   private activeColor: number | null = null;
   private onComplete: (() => void) | null = null;
   private pulsePhase = 0;
+  private dotStyle: DotStyle = 'classic';
+  private lineStyle: LineStyle = 'solid';
+  private backgroundStyle: string = 'default';
+  private effectStyle: string = 'confetti';
 
   constructor(app: Application) {
     this.app = app;
@@ -58,6 +62,23 @@ export class GameScene {
 
   getContainer(): Container {
     return this.container;
+  }
+
+  setCosmetics(dot: DotStyle, line: LineStyle, bg: string, effect: string): void {
+    this.dotStyle = dot;
+    this.lineStyle = line;
+    this.backgroundStyle = bg;
+    this.effectStyle = effect;
+  }
+
+  private getBackgroundColors(): { bg: string; grid: string; cell: string; wallCell: string } {
+    switch (this.backgroundStyle) {
+      case 'dark': return { bg: '#0a0a0a', grid: '#1a1a1a', cell: '#111111', wallCell: '#000000' };
+      case 'paper': return { bg: '#f5f0e8', grid: '#c4b99a', cell: '#ede6d6', wallCell: '#d4cbb8' };
+      case 'chalk': return { bg: '#2d5a27', grid: '#4a7a44', cell: '#336630', wallCell: '#1a3a16' };
+      case 'galaxy': return { bg: '#0d0221', grid: '#1a0a3a', cell: '#120530', wallCell: '#08011a' };
+      default: return { bg: '#1a1a2e', grid: '#2a2a4e', cell: '#16213e', wallCell: '#0a0a1a' };
+    }
   }
 
   loadPuzzle(puzzle: PuzzleDefinition, onComplete: () => void): void {
@@ -97,6 +118,7 @@ export class GameScene {
     const { rows, cols } = this.state.puzzle;
     const g = this.gridGraphics;
     g.clear();
+    const colors = this.getBackgroundColors();
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -106,15 +128,15 @@ export class GameScene {
 
         if (cell.wall) {
           g.rect(x + 1, y + 1, this.cellSize - 2, this.cellSize - 2)
-            .fill({ color: '#0a0a1a', alpha: 0.8 });
+            .fill({ color: colors.wallCell, alpha: 0.8 });
         } else {
           g.rect(x + 1, y + 1, this.cellSize - 2, this.cellSize - 2)
-            .fill({ color: '#16213e', alpha: 0.6 });
+            .fill({ color: colors.cell, alpha: 0.6 });
         }
       }
     }
 
-    g.setStrokeStyle({ width: 1, color: '#2a2a4e', alpha: 0.5 });
+    g.setStrokeStyle({ width: 1, color: colors.grid, alpha: 0.5 });
     for (let r = 0; r <= rows; r++) {
       const y = this.gridOffsetY + r * this.cellSize;
       g.moveTo(this.gridOffsetX, y);
@@ -149,13 +171,15 @@ export class GameScene {
         colorId,
         this.gridOffsetX + pos1.col * this.cellSize + this.cellSize / 2,
         this.gridOffsetY + pos1.row * this.cellSize + this.cellSize / 2,
-        dotRadius
+        dotRadius,
+        this.dotStyle
       );
       const dot2 = createDot(
         colorId,
         this.gridOffsetX + pos2.col * this.cellSize + this.cellSize / 2,
         this.gridOffsetY + pos2.row * this.cellSize + this.cellSize / 2,
-        dotRadius
+        dotRadius,
+        this.dotStyle
       );
 
       this.dotsContainer.addChild(dot1);
@@ -185,7 +209,8 @@ export class GameScene {
         colorId,
         this.cellSize,
         this.gridOffsetX,
-        this.gridOffsetY
+        this.gridOffsetY,
+        this.lineStyle
       );
     }
   }
@@ -254,7 +279,7 @@ export class GameScene {
       if (isLevelComplete(this.state)) {
         levelCompleteAnimation(this.container, this.app.screen.width, this.app.screen.height)
           .then(() => {
-            confettiEffect(this.app.stage, this.app.screen.width, this.app.screen.height);
+            playCompletionEffect(this.app.stage, this.app.screen.width, this.app.screen.height, this.effectStyle as EffectStyle);
             setTimeout(() => this.onComplete?.(), 800);
           });
       }

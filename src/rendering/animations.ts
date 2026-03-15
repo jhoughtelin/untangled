@@ -65,6 +65,22 @@ export function levelCompleteAnimation(
   });
 }
 
+export type EffectStyle = 'confetti' | 'fireworks' | 'ripple' | 'sparkle';
+
+export function playCompletionEffect(
+  container: Container,
+  screenWidth: number,
+  screenHeight: number,
+  style: EffectStyle = 'confetti'
+): void {
+  switch (style) {
+    case 'fireworks': fireworksEffect(container, screenWidth, screenHeight); break;
+    case 'ripple': rippleEffect(container, screenWidth, screenHeight); break;
+    case 'sparkle': sparkleEffect(container, screenWidth, screenHeight); break;
+    default: confettiEffect(container, screenWidth, screenHeight); break;
+  }
+}
+
 export function confettiEffect(
   container: Container,
   screenWidth: number,
@@ -100,5 +116,81 @@ export function confettiEffect(
       delay: 0.3,
       ease: 'power1.in',
     });
+  }
+}
+
+function fireworksEffect(container: Container, sw: number, sh: number): void {
+  const colors = [0xFF4444, 0x4488FF, 0x44CC44, 0xFFCC00, 0xAA44FF, 0xFF8800];
+  // 3 burst points
+  for (let b = 0; b < 3; b++) {
+    const cx = sw * (0.25 + b * 0.25);
+    const cy = sh * 0.4;
+    setTimeout(() => {
+      for (let i = 0; i < 15; i++) {
+        const angle = (i / 15) * Math.PI * 2;
+        const piece = new Graphics()
+          .circle(0, 0, 4)
+          .fill(colors[Math.floor(Math.random() * colors.length)]);
+        piece.position.set(cx, cy);
+        container.addChild(piece);
+        const dist = 80 + Math.random() * 60;
+        gsap.to(piece, {
+          x: cx + Math.cos(angle) * dist,
+          y: cy + Math.sin(angle) * dist,
+          alpha: 0,
+          duration: 0.8 + Math.random() * 0.3,
+          ease: 'power2.out',
+          onComplete: () => piece.destroy(),
+        });
+      }
+    }, b * 200);
+  }
+}
+
+function rippleEffect(container: Container, sw: number, sh: number): void {
+  const cx = sw / 2;
+  const cy = sh / 2;
+  for (let i = 0; i < 4; i++) {
+    setTimeout(() => {
+      const ring = new Graphics()
+        .circle(0, 0, 10)
+        .stroke({ width: 3, color: '#667eea', alpha: 0.6 });
+      ring.position.set(cx, cy);
+      container.addChild(ring);
+      gsap.to(ring.scale, {
+        x: 15, y: 15,
+        duration: 1,
+        ease: 'power2.out',
+      });
+      gsap.to(ring, {
+        alpha: 0,
+        duration: 1,
+        onComplete: () => ring.destroy(),
+      });
+    }, i * 150);
+  }
+}
+
+function sparkleEffect(container: Container, sw: number, sh: number): void {
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const sparkle = new Graphics()
+        .circle(0, 0, 2 + Math.random() * 3)
+        .fill({ color: 0xffffff, alpha: 0.9 });
+      sparkle.position.set(Math.random() * sw, Math.random() * sh);
+      container.addChild(sparkle);
+      gsap.to(sparkle.scale, {
+        x: 2, y: 2,
+        duration: 0.3,
+        yoyo: true,
+        repeat: 1,
+      });
+      gsap.to(sparkle, {
+        alpha: 0,
+        duration: 0.8,
+        delay: 0.3,
+        onComplete: () => sparkle.destroy(),
+      });
+    }, Math.random() * 500);
   }
 }
