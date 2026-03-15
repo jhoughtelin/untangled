@@ -1,4 +1,5 @@
 import { Application, Container, Graphics } from 'pixi.js';
+import gsap from 'gsap';
 import { GameState, Position, PuzzleDefinition } from '../engine/types';
 import {
   createGameState,
@@ -22,6 +23,7 @@ export class GameScene {
   private gridOffsetY: number = 0;
   private activeColor: number | null = null;
   private onComplete: (() => void) | null = null;
+  private pulsePhase = 0;
 
   constructor(app: Application) {
     this.app = app;
@@ -39,6 +41,18 @@ export class GameScene {
     });
 
     this.setupInput();
+
+    this.app.ticker.add(() => {
+      this.pulsePhase += 0.04;
+      const glowScale = 1 + Math.sin(this.pulsePhase) * 0.08;
+      // Apply pulse to all dot containers (the first child is the outer glow)
+      for (const dotContainer of this.dotsContainer.children) {
+        const glow = dotContainer.children[0];
+        if (glow) {
+          glow.scale.set(glowScale);
+        }
+      }
+    });
   }
 
   getContainer(): Container {
@@ -111,6 +125,17 @@ export class GameScene {
       g.lineTo(x, this.gridOffsetY + rows * this.cellSize);
     }
     g.stroke();
+
+    const borderPad = 4;
+    g.setStrokeStyle({ width: 2, color: '#667eea', alpha: 0.2 });
+    g.roundRect(
+      this.gridOffsetX - borderPad,
+      this.gridOffsetY - borderPad,
+      cols * this.cellSize + borderPad * 2,
+      rows * this.cellSize + borderPad * 2,
+      8
+    );
+    g.stroke();
   }
 
   private renderDots(): void {
@@ -134,6 +159,18 @@ export class GameScene {
 
       this.dotsContainer.addChild(dot1);
       this.dotsContainer.addChild(dot2);
+    }
+
+    const dotContainers = this.dotsContainer.children;
+    for (let i = 0; i < dotContainers.length; i++) {
+      const dot = dotContainers[i];
+      dot.scale.set(0);
+      gsap.to(dot.scale, {
+        x: 1, y: 1,
+        duration: 0.3,
+        delay: i * 0.05,
+        ease: 'back.out(2)',
+      });
     }
   }
 
