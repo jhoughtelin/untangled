@@ -35,8 +35,24 @@ describe('persistence', () => {
   });
 
   it('handles corrupted data gracefully', () => {
-    mockStorage.setItem('ctd_save', 'not-json');
+    mockStorage.setItem('untangled_save', 'not-json');
     const save = loadSave(mockStorage as Storage);
     expect(save.points).toBe(0);
+  });
+
+  it('includes new settings fields with defaults', () => {
+    const save = loadSave(mockStorage as Storage);
+    expect(save.tutorialComplete).toBe(false);
+    expect(save.settings.soundEnabled).toBe(true);
+    expect(save.settings.hapticsEnabled).toBe(true);
+  });
+
+  it('migrates from old save key', () => {
+    const oldSave = { ...getDefaultSave(), points: 999 };
+    mockStorage.setItem('ctd_save', JSON.stringify(oldSave));
+    const save = loadSave(mockStorage as Storage);
+    expect(save.points).toBe(999);
+    expect(mockStorage.getItem('ctd_save')).toBeNull();
+    expect(mockStorage.getItem('untangled_save')).not.toBeNull();
   });
 });

@@ -1,4 +1,5 @@
-const SAVE_KEY = 'ctd_save';
+const SAVE_KEY = 'untangled_save';
+const OLD_SAVE_KEY = 'ctd_save';
 
 export interface LevelCompletion {
   perfect: boolean;
@@ -26,6 +27,11 @@ export interface SaveData {
   streaks: StreakData;
   endlessBestStreak: Record<string, number>;
   currentPack: number;
+  tutorialComplete: boolean;
+  settings: {
+    soundEnabled: boolean;
+    hapticsEnabled: boolean;
+  };
 }
 
 export function getDefaultSave(): SaveData {
@@ -46,12 +52,24 @@ export function getDefaultSave(): SaveData {
     },
     endlessBestStreak: {},
     currentPack: 0,
+    tutorialComplete: false,
+    settings: {
+      soundEnabled: true,
+      hapticsEnabled: true,
+    },
   };
 }
 
 export function loadSave(storage: Storage = localStorage): SaveData {
   try {
-    const raw = storage.getItem(SAVE_KEY);
+    let raw = storage.getItem(SAVE_KEY);
+    if (!raw) {
+      raw = storage.getItem(OLD_SAVE_KEY);
+      if (raw) {
+        storage.setItem(SAVE_KEY, raw);
+        storage.removeItem(OLD_SAVE_KEY);
+      }
+    }
     if (!raw) return getDefaultSave();
     const parsed = JSON.parse(raw);
     return { ...getDefaultSave(), ...parsed };
