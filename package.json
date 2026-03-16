@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "vitest"
+    "test": "vitest",
+    "generate-levels": "tsx scripts/generate-levels.ts"
   },
   "dependencies": {
     "gsap": "^3.14.2",
     "pixi.js": "^8.17.0"
   },
   "devDependencies": {
+    "tsx": "^4.21.0",
     "typescript": "^5.5.3",
     "vite": "^8.0.0",
     "vitest": "^4.1.0"

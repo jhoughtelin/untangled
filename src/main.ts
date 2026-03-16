@@ -32,6 +32,7 @@ async function init() {
     antialias: true,
     resolution: window.devicePixelRatio || 1,
     autoDensity: true,
+    preference: 'webgl',
   });
 
   const container = document.getElementById('game-canvas');

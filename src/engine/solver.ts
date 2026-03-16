@@ -5,7 +5,10 @@ export interface SolveResult {
   paths: Map<number, Position[]>;
 }
 
-export function solvePuzzle(puzzle: PuzzleDefinition): SolveResult {
+/** Max nodes to explore before giving up (prevents browser lockup) */
+const DEFAULT_NODE_BUDGET = 500_000;
+
+export function solvePuzzle(puzzle: PuzzleDefinition, nodeBudget = DEFAULT_NODE_BUDGET): SolveResult {
   const { rows, cols, dots } = puzzle;
   // Grid tracks which color occupies each cell (-1 = empty, -2 = wall)
   const grid: number[][] = Array.from({ length: rows }, () => Array(cols).fill(-1));
@@ -22,8 +25,9 @@ export function solvePuzzle(puzzle: PuzzleDefinition): SolveResult {
   }
 
   const paths = new Map<number, Position[]>();
+  const counter = { remaining: nodeBudget };
 
-  if (solveRecursive(grid, dots, 0, paths, rows, cols, puzzle.requireFill)) {
+  if (solveRecursive(grid, dots, 0, paths, rows, cols, puzzle.requireFill, counter)) {
     return { solvable: true, paths };
   }
 
@@ -37,8 +41,11 @@ function solveRecursive(
   paths: Map<number, Position[]>,
   rows: number,
   cols: number,
-  requireFill: boolean
+  requireFill: boolean,
+  counter: { remaining: number }
 ): boolean {
+  if (counter.remaining <= 0) return false;
+
   if (colorIndex >= dots.length) {
     // All colors connected - check fill requirement
     if (requireFill) {
@@ -55,7 +62,7 @@ function solveRecursive(
   const path: Position[] = [start];
 
   // The start cell is already marked in the grid
-  if (findPath(grid, path, end, colorId, rows, cols, dots, colorIndex, paths, requireFill)) {
+  if (findPath(grid, path, end, colorId, rows, cols, dots, colorIndex, paths, requireFill, counter)) {
     return true;
   }
 
@@ -72,15 +79,19 @@ function findPath(
   dots: Array<[number, Position, Position]>,
   colorIndex: number,
   paths: Map<number, Position[]>,
-  requireFill: boolean
+  requireFill: boolean,
+  counter: { remaining: number }
 ): boolean {
+  if (counter.remaining <= 0) return false;
+  counter.remaining--;
+
   const current = path[path.length - 1];
 
   // Reached target
   if (current.row === target.row && current.col === target.col) {
     paths.set(colorId, [...path]);
     // Try to solve remaining colors
-    if (solveRecursive(grid, dots, colorIndex + 1, paths, rows, cols, requireFill)) {
+    if (solveRecursive(grid, dots, colorIndex + 1, paths, rows, cols, requireFill, counter)) {
       return true;
     }
     paths.delete(colorId);
@@ -109,7 +120,7 @@ function findPath(
       grid[next.row][next.col] = colorId;
       path.push(next);
 
-      if (findPath(grid, path, target, colorId, rows, cols, dots, colorIndex, paths, requireFill)) {
+      if (findPath(grid, path, target, colorId, rows, cols, dots, colorIndex, paths, requireFill, counter)) {
         return true;
       }
 

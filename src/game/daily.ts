@@ -9,7 +9,7 @@ export function getDailyPuzzle(date: Date = new Date()): PuzzleDefinition {
   }
 
   const dayOfWeek = date.getDay();
-  const gridSizes = [9, 5, 5, 6, 6, 7, 8];
+  const gridSizes = [7, 5, 5, 5, 6, 6, 7];
   const size = gridSizes[dayOfWeek];
   const pairs = Math.max(3, Math.floor(size * 0.6));
 

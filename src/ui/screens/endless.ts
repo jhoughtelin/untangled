@@ -16,8 +16,6 @@ export function createEndlessScreen(
     { rows: 5, cols: 5, label: '5x5', desc: 'Easy' },
     { rows: 6, cols: 6, label: '6x6', desc: 'Medium' },
     { rows: 7, cols: 7, label: '7x7', desc: 'Hard' },
-    { rows: 8, cols: 8, label: '8x8', desc: 'Expert' },
-    { rows: 9, cols: 9, label: '9x9', desc: 'Master' },
   ];
 
   let sizesHtml = '';
